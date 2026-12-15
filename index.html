@@ -1,0 +1,222 @@
+<p>test</p><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sardinia and Rome route</title>
+<meta name="claude:search" content="An interactive route map for a 12 or 13 day trip through northeast Sardinia and Rome, with a private boat day, luxury hotel picks for each base a planned Rome day, a free day and a Pompeii day trip. Click a day or a stop to zoom the map and read the plan. Looks like a travel atlas plate on deep Mediterranean blue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--tagc:#c2361c;--kc:#0c4f6e;--sea:#0c4f6e;--sea2:#0a3f59;--land:#f3e6c9;--land2:#e6d3ab;--coast:#fff8e6;--bg:#fbf6ea;--ink:#1b2a33;--mute:#566670;--card:#ffffff;--line:#e4dccb;--acc:#ff5a3c;--sky:#8fd3ff;--sand:#ffd27a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sea:#07263a;--sea2:#051c2b;--land:#2b3a3f;--land2:#22302f;--coast:#3f5559;--bg:#0b1a24;--ink:#eef3f2;--mute:#a7b7bc;--card:#122633;--line:#1f3a4a;--tagc:#ff8a73;--kc:#8fd3ff}}
+:root[data-theme=dark]{--sea:#07263a;--sea2:#051c2b;--land:#2b3a3f;--land2:#22302f;--coast:#3f5559;--bg:#0b1a24;--ink:#eef3f2;--mute:#a7b7bc;--card:#122633;--line:#1f3a4a;--tagc:#ff8a73;--kc:#8fd3ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--sea);color:#fff;padding:24px max(4vw,16px) 18px}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;max-width:70ch;color:#d7ecf5}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:14px}
+.stats b{display:block;font-size:26px;font-weight:600;line-height:1.1}
+.stats span{color:#bfe0ee;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);background:var(--sea)}
+#mapwrap{position:relative;background:#0c4f6e;background:linear-gradient(160deg,var(--sea),var(--sea2))}
+#map{display:block;width:100%;height:auto;aspect-ratio:1000/870;max-height:86vh}
+@media(max-width:860px){#map{max-height:none}.zoom{position:static;padding:12px 12px 0}}
+.zoom{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.zoom button{font:600 14px "Hanken Grotesk",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid #ffffff55;background:#00000033;color:#fff;cursor:pointer}
+.zoom button[aria-pressed=true]{background:#fff;color:#0c4f6e}
+button:focus-visible,.day:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+aside{background:var(--bg);padding:18px max(2vw,16px);max-height:86vh;overflow:auto}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.day:hover{background:var(--card)}
+.day.on{background:var(--card);border-color:var(--line)}
+.date{font-weight:600;font-size:14px;color:var(--mute);line-height:1.25}
+.date b{display:block;font-size:22px;color:var(--ink)}
+.day h3{margin:0;font-size:17px;line-height:1.3}
+.day p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:10px;margin-top:6px;background:#ff5a3c22;color:var(--tagc)}
+.leg{font-size:13px;color:var(--mute);margin:8px 0 2px 10px;font-weight:600}
+section.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+h2{font-size:clamp(24px,3vw,34px);font-weight:300;line-height:1.1;margin:0 0 18px}
+.stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.stay{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--line)}
+.stay small{color:var(--mute);font-size:14px;font-weight:600}
+.stay h3{margin:4px 0 6px;font-size:22px;line-height:1.2}
+.stay p{margin:6px 0;font-size:15px}
+.stay .alt{color:var(--mute)}
+.trips{display:grid;gap:8px}
+.trip{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,2.2fr);gap:12px;align-items:center;font-size:15px}
+.bar{height:14px;border-radius:7px;background:var(--acc)}
+.trip .t{font-weight:600}
+.trip .n{color:var(--mute)}
+.notes{columns:2 320px;column-gap:32px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.sched{display:grid;gap:0;border-left:3px solid var(--acc);margin-left:8px}
+.slot{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:10px 0 14px 18px;position:relative}
+.slot::before{content:"";position:absolute;left:-9px;top:16px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.slot .tm{font-weight:700;font-size:15px;color:var(--mute);padding-top:2px}
+.slot h3{margin:0;font-size:18px;line-height:1.3}
+.slot p{margin:4px 0 0;font-size:15px;max-width:70ch}
+.slot .k{font-size:13px;font-weight:600;color:var(--kc)}
+.fine{color:var(--mute);font-size:14px;margin:14px 0 0}
+@media(max-width:600px){.slot{grid-template-columns:1fr;gap:2px}}
+footer{padding:16px max(4vw,16px) 28px;color:var(--mute);font-size:14px}
+@media(max-width:860px){main{grid-template-columns:1fr}aside{max-height:none}svg{max-height:none}.trip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.trip .n{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Sardinia and Rome, 12 or 13 days</h1>
+<p>Fly into Olbia, split Sardinia between the beach and the mountains, take one short hop to Rome, and use Monti as a base for Rome, with one day trip to Pompeii. Click any day or stop.</p>
+<div class="stats">
+<div><b>6 nights</b><span>Sardinia, two bases</span></div>
+<div><b>5 or 6 nights</b><span>Rome, Monti</span></div>
+<div><b>2 boat days</b><span>La Maddalena and Orosei</span></div>
+<div><b>1 hr</b><span>Olbia to Rome flight</span></div>
+</div>
+</header>
+<main>
+<div id="mapwrap">
+<div class="zoom" role="group" aria-label="Map view">
+<button id="vAll" aria-pressed="true">Whole trip</button>
+<button id="vSar" aria-pressed="false">Sardinia</button>
+<button id="vRom" aria-pressed="false">Around Rome</button>
+</div>
+<svg id="map" width="1000" height="870" viewBox="0 0 1000 870" role="img" aria-label="Map of Sardinia and central Italy with the trip route"></svg>
+</div>
+<aside id="days" aria-label="Day by day"></aside>
+</main>
+
+<section class="band">
+<h2>Where to stay</h2>
+<div class="stays" id="stays"></div>
+</section>
+
+<section class="band" id="rome-day">
+<h2>Sunday, June 6: a day in Rome</h2>
+<div class="sched" id="sched"></div>
+<p class="fine">Sunday on purpose: the Monti market runs on weekends and the Borghese is closed Mondays. Confirm Sunday hours for the restaurants when you book.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>Saturday, June 5: a free day</h2>
+<div class="stays" id="free"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>Things to lock in early</h2>
+<div class="notes">
+<p><b>Flights.</b> Delta's JFK to Olbia nonstop (DL306) runs Sun, Mon, Wed and Fri in May 2027, leaving 6:30pm and landing 9am. Book the Olbia to Rome hop (ITA Airways and others) and a Rome to NY nonstop home.</p>
+<p><b>Car.</b> Rent one at Olbia airport for the Sardinia leg and drop it back there on June 2. Get full coverage; the roads to Oliena and Cala Gonone are winding.</p>
+<p><b>Private boat, La Maddalena.</b> Book a skippered gozzo or RIB from Palau or Cannigione for the full day. Late May is calm and quiet, before the August crowds.</p>
+<p><b>Self-drive boat, Cala Gonone.</b> No license needed for the small 40hp boats. Go early to reach Cala Mariolu and Goloritzé before the tour boats.</p>
+<p><b>Galleria Borghese.</b> Entry is by timed ticket only and it is closed Mondays, so book the Sunday 9am slot as soon as dates open.</p>
+<p><b>June 2 is Republic Day.</b> Expect a military parade and an air force flyover in Rome. It's a fun arrival, but book the flight early.</p>
+<p><b>Trains.</b> Book the Frecciarossa to Naples for Pompeii a few weeks out on Trenitalia or Italo.</p>
+</div>
+</section>
+<footer>Drive and train times are approximate. Flight schedule from The Sardinia Guide, August 2026. Check hotel dates and rates before booking.</footer>
+
+<script>
+{
+const LAND="M657 855L659 852L662 853L660 856L657 855ZM132 799L127 815L124 815L117 800L117 795L119 792L128 794L130 799L132 799ZM107 794L104 784L113 781L113 794L107 794ZM283 580L276 601L271 605L261 620L264 638L273 647L268 665L269 670L271 670L267 676L269 682L266 691L267 702L261 734L263 737L258 756L258 761L262 765L259 766L254 774L256 782L254 787L249 791L249 794L246 790L240 791L223 776L215 775L209 782L199 772L192 770L195 776L200 776L193 788L196 802L193 810L174 828L159 820L153 823L150 830L150 826L146 825L147 818L146 815L143 816L141 801L135 800L136 797L135 796L132 798L130 792L128 792L127 785L124 784L120 776L127 764L120 753L124 746L122 739L130 723L128 696L131 696L136 704L142 704L135 701L139 692L136 695L141 682L137 675L130 673L127 675L130 675L127 681L127 678L123 673L124 656L121 655L131 650L133 644L130 635L132 616L128 610L122 607L123 596L121 589L115 583L111 570L103 574L100 573L103 568L100 567L96 575L95 571L94 566L98 563L100 556L93 550L102 527L102 522L98 520L100 515L102 513L104 515L104 523L113 532L137 536L145 532L150 525L158 522L164 523L171 518L177 506L182 504L191 491L207 487L210 473L216 470L221 474L221 479L222 480L223 476L223 480L228 481L228 478L238 483L236 486L240 490L240 496L243 488L249 487L250 490L253 491L254 495L252 498L251 496L248 507L252 504L253 508L260 507L265 509L257 510L255 519L247 521L255 524L263 522L260 526L265 531L272 533L264 540L270 546L274 558L276 570L283 580ZM102 510L104 503L109 499L109 494L115 491L117 499L106 503L106 511L102 510ZM244 483L240 482L242 473L244 476L244 483ZM232 475L238 470L239 477L233 478L232 475ZM566 13L575 30L602 58L632 72L668 104L693 118L698 115L709 125L734 190L746 240L761 270L777 289L796 304L815 326L832 333L836 347L850 355L864 358L870 364L883 370L915 374L980 368L993 372L997 376L998 393L980 408L969 414L965 423L967 434L973 441L1000 455L1000 819L994 816L986 798L981 758L977 744L962 725L955 705L951 685L952 676L935 648L925 648L911 661L903 659L900 655L894 655L896 652L894 649L879 634L870 634L865 628L855 623L858 614L857 610L864 606L865 600L852 574L840 559L823 562L814 568L807 565L791 574L790 566L806 555L806 550L797 545L785 534L777 535L775 539L762 535L762 542L758 541L758 534L755 521L748 510L743 506L742 500L736 488L721 472L707 472L703 474L705 478L701 479L698 475L672 465L661 468L650 476L645 475L638 460L628 450L612 446L601 440L599 442L578 415L564 403L554 399L547 378L530 361L518 354L508 354L489 318L476 307L458 299L439 297L436 305L427 301L425 297L426 293L434 294L436 288L436 281L433 275L430 276L424 265L416 259L414 253L409 248L385 239L389 234L390 225L389 222L374 216L363 217L364 219L361 221L359 219L357 211L361 206L364 188L362 173L352 151L339 136L333 88L323 66L313 56L302 51L299 53L285 43L283 46L286 49L284 53L267 39L260 37L245 23L240 24L233 19L232 15L216 6L214 14L207 10L205 5L202 3L185 0L563 0L566 13ZM139 325L155 319L148 312L146 313L146 311L150 309L147 307L140 309L140 303L152 295L154 289L152 288L153 283L159 280L158 273L167 275L169 269L196 260L204 250L217 251L223 258L229 247L228 238L225 234L228 230L228 224L231 220L230 209L238 207L243 211L242 215L243 218L245 239L240 264L244 273L248 275L246 268L250 275L253 338L252 344L236 367L236 404L232 407L233 411L229 414L230 417L223 416L222 420L229 419L230 422L220 430L221 439L214 442L216 446L214 449L219 445L216 454L201 449L204 444L198 440L200 437L195 440L195 438L183 436L167 425L168 423L166 421L168 414L176 412L182 405L167 403L166 398L156 400L157 398L152 397L159 394L158 389L166 386L163 383L167 381L166 379L169 374L164 369L147 374L147 368L144 364L152 363L153 357L162 351L157 343L152 344L141 336L145 335L142 333L144 330L139 325ZM405 311L400 305L402 301L409 310L405 311ZM314 273L309 271L312 267L314 273ZM350 243L347 245L351 248L350 253L341 245L338 248L337 246L333 248L330 246L329 249L319 249L315 246L314 242L321 237L330 239L333 239L333 235L340 236L339 238L342 239L349 229L353 233L350 243ZM283 208L279 205L283 198L287 203L283 208ZM6 102L3 107L0 106L0 0L155 0L131 14L124 25L124 31L107 40L103 53L95 62L97 66L86 75L49 90L22 91L11 102L6 102ZM958 865L960 861L973 853L992 851L1000 843L1000 870L963 870L958 865ZM890 843L888 843L886 841L891 838L890 843ZM735 552L737 545L749 549L746 554L740 556L735 552ZM986 202L983 200L992 196L1000 198L1000 205L991 208L984 207L987 206L986 202ZM933 108L938 109L948 115L940 114L933 108ZM908 93L899 89L890 78L892 77L908 93ZM1000 0L1000 131L990 131L996 136L990 138L973 134L976 128L973 129L969 126L971 125L968 124L969 122L968 115L973 113L966 112L972 112L969 109L972 106L970 105L969 108L954 96L944 95L941 90L934 86L939 88L941 87L916 70L881 30L883 28L882 24L877 20L881 17L885 22L887 21L888 19L886 17L888 17L887 14L898 22L896 17L899 15L894 10L911 19L924 20L923 18L915 17L910 11L899 6L892 0L1000 0ZM907 64L915 76L905 72L894 58L907 64ZM880 72L887 78L878 73L865 52L850 38L848 33L860 44L866 46L865 48L867 49L869 56L889 74L880 72ZM893 57L878 46L872 39L872 35L890 50L893 57ZM850 38L844 37L845 34L850 38ZM836 20L837 16L841 19L841 20L836 20ZM819 7L825 11L827 13L824 13L819 7ZM893 9L883 4L889 9L889 13L879 10L884 15L879 13L876 9L877 6L875 3L878 1L875 0L883 0L893 9ZM837 5L838 0L843 0L844 7L837 5Z";
+const k=112.36,s=150.02;
+const P=(lon,lat)=>[(lon-7.3)*k,(44.4-lat)*s];
+const pl={
+olb:{n:"Olbia airport",ll:[9.518,40.898],t:"air",dx:-10,dy:-12,a:"end"},
+stt:{n:"San Teodoro",ll:[9.67,40.79],t:"base",dx:12,dy:5},
+pal:{n:"Palau",ll:[9.38,41.18],t:"stop",dx:-10,dy:4,a:"end"},
+lam:{n:"La Maddalena boat day",ll:[9.43,41.24],t:"boat",dx:12,dy:-6},
+oli:{n:"Su Gologone, Oliena",ll:[9.45,40.28],t:"base",dx:-10,dy:4,a:"end"},
+cgo:{n:"Cala Gonone",ll:[9.63,40.28],t:"stop",dx:12,dy:-2},
+ori:{n:"Gulf of Orosei boat day",ll:[9.72,40.12],t:"boat",dx:12,dy:6},
+gor:{n:"Gorropu gorge",ll:[9.50,40.17],t:"stop",dx:-10,dy:14,a:"end"},
+fco:{n:"Rome Fiumicino",ll:[12.25,41.80],t:"air",dx:-10,dy:16,a:"end"},
+rom:{n:"Rome, Monti",ll:[12.494,41.895],t:"base",dx:12,dy:-8},
+pom:{n:"Pompeii",ll:[14.49,40.75],t:"trip",dx:12,dy:4}
+};
+const route=[["olb","stt","d"],["stt","pal","d"],["pal","lam","b"],["stt","oli","d"],["oli","cgo","d"],["cgo","ori","b"],["oli","gor","d"],["oli","olb","d"],["olb","fco","f"],["fco","rom","d"]];
+const spokes=["pom"];
+const days=[
+{d:"Wed",n:"May 26",h:"Fly JFK to Olbia",p:"Delta overnight nonstop, 6:30pm departure.",at:"olb",v:"all",leg:"Sardinia, north"},
+{d:"Thu",n:"May 27",h:"Land 9am, drive 25 min to San Teodoro",p:"Check in at Baglioni Resort Sardinia. Pool, then aperitivo on La Cinta beach.",at:"stt",v:"sar"},
+{d:"Fri",n:"May 28",h:"Private boat day, La Maddalena",p:"Drive about 1 hr to Palau. Skippered boat to Spargi, Budelli's pink beach and Cala Corsara, with lunch on board.",at:"lam",v:"sar",tag:"Private boat"},
+{d:"Sat",n:"May 29",h:"Beach and a night out",p:"Cala Brandinchi, then dinner in San Pantaleo or a night in Porto Cervo.",at:"stt",v:"sar"},
+{d:"Sun",n:"May 30",h:"Drive 1.5 hrs to Oliena",p:"Check in at Su Gologone. Long lunch at its restaurant and a swim in the spring.",at:"oli",v:"sar",leg:"Sardinia, east coast"},
+{d:"Mon",n:"May 31",h:"Self-drive boat, Gulf of Orosei",p:"About 35 min to Cala Gonone. Run your own boat down the cliffs to Cala Luna, Cala Mariolu and Goloritzé.",at:"ori",v:"sar",tag:"Self-drive boat"},
+{d:"Tue",n:"Jun 1",h:"Gorropu gorge, then a long lunch",p:"A half-day hike through one of Europe's deepest canyons, then culurgiones and roast pork at Su Gologone and a swim in the spring.",at:"gor",v:"sar"},
+{d:"Wed",n:"Jun 2",h:"Drive to Olbia, fly 1 hr to Rome",p:"Drop the car, land at Fiumicino, check in at Casa Monti. It's Republic Day, so catch the evening buzz.",at:"rom",v:"all",leg:"Rome"},
+{d:"Thu",n:"Jun 3",h:"Rome classics",p:"Colosseum and Forum in the morning, then aperitivo in Piazza della Madonna dei Monti.",at:"rom",v:"rom"},
+{d:"Fri",n:"Jun 4",h:"Day trip: Pompeii and Naples",p:"Early fast train to Naples (about 1h10), the local line to Pompeii, the ruins before the heat, then pizza in Naples and the train back.",at:"pom",v:"rom",tag:"Day trip"},
+{d:"Sat",n:"Jun 5",h:"Free day in Rome",p:"No plan on purpose. Sleep in, wander, shop and take it easy. Ideas below.",at:"rom",v:"rom",tag:"Free day"},
+{d:"Sun",n:"Jun 6",h:"A day in Rome: museum, park, food, shopping",p:"Galleria Borghese, a picnic and rowboat in Villa Borghese, lunch at Roscioli, then the Monti weekend market and dinner in Pigneto. Full plan below.",at:"rom",v:"rom",tag:"Rome day"},
+{d:"Mon",n:"Jun 7",h:"Fly home, or one more free day",p:"Monday flight: a morning nonstop from Fiumicino, landing mid-afternoon in NY. Tuesday flight: another slow day in Rome.",at:"fco",v:"all",tag:"Monday or Tuesday flight"},
+{d:"Tue",n:"Jun 8",h:"Fly Rome to NY, if you stay the extra night",p:"Several nonstops a day, about 10 hours, landing mid-afternoon. Be at the airport by 8 or 9am.",at:"fco",v:"all"}
+];
+const stays=[
+{w:"Nights 1 to 3, San Teodoro",h:"Baglioni Resort Sardinia",p:"Leading Hotels of the World resort on the San Teodoro coast, 25 minutes from Olbia airport, with its own beach and pool. Good base for the La Maddalena boat day and Costa Smeralda nights.",a:"Alternative: Petra Segreta in the hills of San Pantaleo. Villa route: a pool villa around Porto San Paolo or San Pantaleo.",u:"https://sardinia.baglionihotels.com/"},
+{w:"Nights 4 to 6, Oliena",h:"Su Gologone Experience Hotel",p:"An art-filled country hotel under the Supramonte mountains, famous for its restaurant. About 35 minutes to the Cala Gonone boats.",a:"Villa route: a stone villa with a pool in the Dorgali countryside, closer to Cala Gonone.",u:"https://www.sugologone.it/"},
+{w:"Nights 7 to 11 or 12, Monti",h:"Casa Monti Roma",p:"A bohemian five-star boutique hotel in Monti, a walk from the Colosseum and a short cab to Pigneto.",a:"Villa route: a large apartment with a terrace in Monti, which suits four.",u:"https://www.casamontiroma.com/"}
+];
+const svg=document.getElementById('map');
+const views={all:[0,0,1000,870],sar:[150,440,260,240],rom:[380,40,540,540]};
+let cur="all",sel=null;
+const tc={base:"#ff5a3c",stop:"#ffffff",boat:"#8fd3ff",air:"#ffd27a",trip:"#ffd27a"};
+function draw(){
+const v=views[cur],z=v[2]/1000,fs=13*z*(1000/Math.min(svg.clientWidth||600,1000))**0.55;
+let o=`<path d="${LAND}" style="fill:var(--land);stroke:var(--coast)" stroke-width="${1.2*z}"/>`;
+o+=`<text x="${P(10.2,39.7)[0]}" y="${P(10.2,39.7)[1]}" fill="#bfe0ee" font-size="${fs*1.1}" font-style="italic">Tyrrhenian Sea</text>`;
+o+=`<text x="${P(8.9,40.0)[0]}" y="${P(8.9,40.0)[1]}" style="fill:var(--mute)" font-size="${fs*1.15}" text-anchor="middle" font-weight="600">Sardinia</text>`;
+o+=`<text x="${P(9.1,42.15)[0]}" y="${P(9.1,42.15)[1]}" style="fill:var(--mute)" font-size="${fs}" text-anchor="middle">Corsica</text>`;
+for(const id of spokes){const a=P(...pl.rom.ll),b=P(...pl[id].ll),dx=b[0]-a[0],dy=b[1]-a[1],cx=(a[0]+b[0])/2-dy*.18,cy=(a[1]+b[1])/2+dx*.18;o+=`<path d="M${a[0]} ${a[1]}Q${cx} ${cy} ${b[0]} ${b[1]}" fill="none" stroke="#ffd27a" stroke-width="${2*z}" stroke-dasharray="${5*z} ${4*z}"/>`}
+for(const [x,y,m] of route){const a=P(...pl[x].ll),b=P(...pl[y].ll);
+if(m=="f"){const mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-90;o+=`<path d="M${a[0]} ${a[1]}Q${mx} ${my} ${b[0]} ${b[1]}" fill="none" stroke="#ffd27a" stroke-width="${2.5*z}" stroke-dasharray="${8*z} ${6*z}"/>`;o+=`<text x="${mx}" y="${my+34}" fill="#ffd27a" font-size="${fs}" text-anchor="middle" font-weight="600">1 hr flight, Jun 2</text>`}
+else o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m=="b"?"#8fd3ff":"#ff5a3c"}" stroke-width="${3*z}" stroke-linecap="round" ${m=="b"?`stroke-dasharray="${4*z} ${4*z}"`:""}/>`}
+const ny=(p,lbl,up)=>{const a=P(...p.ll);o+=`<path d="M${a[0]} ${a[1]}Q${a[0]-180} ${a[1]+(up?-160:-120)} 0 ${a[1]+(up?-150:-60)}" fill="none" stroke="#ffd27a" stroke-width="${2.5*z}" stroke-dasharray="${8*z} ${6*z}"/><text x="8" y="${a[1]+(up?-160:-70)}" fill="#ffd27a" font-size="${fs}" font-weight="600">${lbl}</text>`};
+ny(pl.olb,"From JFK, May 26",true);
+{const a=P(...pl.fco.ll);o+=`<path d="M${a[0]} ${a[1]}Q${a[0]-260} ${a[1]-120} 0 150" fill="none" stroke="#ffd27a" stroke-width="${2.5*z}" stroke-dasharray="${8*z} ${6*z}"/><text x="8" y="140" fill="#ffd27a" font-size="${fs}" font-weight="600">Home to NY, Jun 7 or 8</text>`}
+for(const [id,p] of Object.entries(pl)){const [x,y]=P(...p.ll),on=sel==id,r=(p.t=="base"?7:5)*z*(on?1.5:1);
+o+=`<g data-id="${id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r+6*z}" fill="transparent"/>${on?`<circle cx="${x}" cy="${y}" r="${r*2.2}" fill="none" stroke="#fff" stroke-width="${2*z}"/>`:""}<circle cx="${x}" cy="${y}" r="${r}" fill="${tc[p.t]}" stroke="#0a3f59" stroke-width="${1.5*z}"/>`;
+const show=cur!="all"||p.t=="base"||p.t=="trip"||p.t=="air"||on;
+if(show)o+=`<text x="${x+p.dx*z}" y="${y+p.dy*z}" font-size="${fs*(p.t=="base"?1.15:1)}" font-weight="${p.t=="base"?700:600}" fill="#fff" stroke="#0a3f59" stroke-width="${3*z}" paint-order="stroke" text-anchor="${p.a||"start"}">${p.n}</text>`;
+o+=`</g>`}
+svg.innerHTML=o}
+function setView(v){cur=v;svg.setAttribute('viewBox',views[v].join(' '));for(const [b,n] of [["vAll","all"],["vSar","sar"],["vRom","rom"]])document.getElementById(b).setAttribute('aria-pressed',n==v);draw()}
+const list=document.getElementById('days');
+list.innerHTML=days.map((x,i)=>`${x.leg?`<div class="leg">${x.leg}</div>`:""}<div class="day" tabindex="0" role="button" data-i="${i}"><div class="date">${x.d}<b>${x.n.split(' ')[1]}</b>${x.n.split(' ')[0]}</div><div><h3>${x.h}</h3><p>${x.p}</p>${x.tag?`<span class="tag">${x.tag}</span>`:""}</div></div>`).join('');
+function pick(i){const x=days[i];sel=x.at;for(const e of list.querySelectorAll('.day'))e.classList.toggle('on',e.dataset.i==i);setView(x.v)}
+list.addEventListener('click',e=>{const d=e.target.closest('.day');if(d)pick(+d.dataset.i)});
+list.addEventListener('keydown',e=>{if((e.key=="Enter"||e.key==" ")&&e.target.classList.contains('day')){e.preventDefault();pick(+e.target.dataset.i)}});
+svg.addEventListener('click',e=>{const g=e.target.closest('g[data-id]');if(!g)return;const id=g.dataset.id,i=days.findIndex(d=>d.at==id);if(i>=0){pick(i);list.querySelector(`[data-i="${i}"]`).scrollIntoView({block:"nearest",behavior:"smooth"})}else{sel=id;draw()}});
+document.getElementById('vAll').onclick=()=>setView('all');
+document.getElementById('vSar').onclick=()=>setView('sar');
+document.getElementById('vRom').onclick=()=>setView('rom');
+document.getElementById('stays').innerHTML=stays.map(x=>`<div class="stay"><small>${x.w}</small><h3>${x.h}</h3><p>${x.p}</p><p class="alt">${x.a}</p><p><a href="${x.u}">Hotel site</a></p></div>`).join('');
+const sched=[
+["9:00","Museum","Galleria Borghese","Bernini's sculptures and Caravaggio in a two-hour timed visit. Small, stunning and easy to do well."],
+["11:15","Park","Villa Borghese and the Pincio terrace","Rent a rowboat on the lake, then walk to the Pincio for the view over Piazza del Popolo."],
+["12:30","Shopping","Via Margutta and Via del Babuino","Walk down to the galleries and design shops, with a look at Spanish Steps on the way."],
+["13:30","Eating","Lunch at Roscioli Salumeria","Carbonara and burrata near Campo de' Fiori. Book ahead; it fills up."],
+["15:30","Shopping","Mercato Monti and Via del Boschetto","The weekend vintage and designer market on Via Leonina, then the independent boutiques on the streets around it."],
+["18:00","Eating","Gelato and the fountain steps in Monti","Grab gelato or a granita and sit on the fountain steps in Piazza della Madonna dei Monti with the locals, around the corner from Casa Monti."],
+["20:30","Eating","Dinner in Pigneto","Ten minutes by cab. Dinner on the garden terrace at Necci dal 1924, then a walk along Via del Pigneto's street scene."]
+];
+document.getElementById('sched').innerHTML=sched.map(s=>`<div class="slot"><div class="tm">${s[0]}</div><div><span class="k">${s[1]}</span><h3>${s[2]}</h3><p>${s[3]}</p></div></div>`).join('');
+const free=[
+["Shop","Monti and the centro","Boutiques on Via del Boschetto and Via Urbana, vintage on Via del Governo Vecchio, antiques on Via dei Coronari, big names on Via Condotti."],
+["Eat","Testaccio Market","Open Saturdays. Graze the stalls for supplì, sandwiches and fresh pasta, then walk it off in the neighborhood."],
+["Explore","Trastevere and the Gianicolo","Lose an hour in the lanes, then climb the Janiculum Hill for the best free view over the city."],
+["Take it easy","Back to Casa Monti","A long lunch, a nap, then gelato at sunset. You'll have earned a slow one after Pompeii."]
+];
+document.getElementById('free').innerHTML=free.map(f=>`<div class="stay"><small>${f[0]}</small><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+setView('all');
+}
+</script>
+</body>
+</html>
